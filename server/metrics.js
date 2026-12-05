@@ -8,7 +8,6 @@ const expenses = require('./expenses');
 const spendMix = require('./spend');
 const officialSpend = require('./meta-spend');
 const nbSpend = require('./integrations/newsbreak-spend');
-const explodely = require('./explodely');
 const nbAds = require('./integrations/newsbreak-ads');
 const accountDirectory = require('./account-directory');
 const accountScope = require('./account-scope');
@@ -76,9 +75,7 @@ function entityTitles() {
   }
   return map;
 }
-// Sem RedTrack, as linhas do NewsBreak (gasto oficial e vendas da Explodely) usam a fonte sintética NB_SOURCE.
-const NB_SOURCE = 'newsbreak';
-const sourceAlias = (r, ent) => String(ent.source.get(r.source_id)?.extra?.alias || (r.source_id === NB_SOURCE && !ent.source.has(NB_SOURCE) ? 'newsbreak' : '')).toLowerCase();
+const sourceAlias = (r, ent) => String(ent.source.get(r.source_id)?.extra?.alias || '').toLowerCase();
 const acceptsMeta = (r, ent) => !!r.untracked || ['', 'facebook', 'meta'].includes(sourceAlias(r, ent));
 function metaNames(kind) {
   const m = new Map();
@@ -236,8 +233,8 @@ function loadDaily(from, to, ledger = orderLedger.shared(from,to)) {
       ...r,
       rt_campaign: (ent.campaign.get(r.campaign_id) || {}).title || (r.campaign_id ? r.campaign_id : (r.untracked ? '(sem tracking no RedTrack)' : '(sem campanha)')),
       offer: offer || (r.untracked ? '(sem tracking no RedTrack)' : '(sem oferta)'),
-      source: (ent.source.get(r.source_id) || {}).title || (r.source_id === NB_SOURCE ? 'NewsBreak' : (r.untracked ? 'Meta (sem tracking)' : '(sem fonte)')),
-      source_alias: ((ent.source.get(r.source_id) || {}).extra || {}).alias || (r.source_id === NB_SOURCE ? 'newsbreak' : ''),
+      source: (ent.source.get(r.source_id) || {}).title || (r.untracked ? 'Meta (sem tracking)' : '(sem fonte)'),
+      source_alias: ((ent.source.get(r.source_id) || {}).extra || {}).alias || '',
       platform: d || ['facebook', 'meta'].includes(sourceAlias(r, ent)) ? 'meta' : sourceAlias(r, ent) || 'unknown',
       meta_campaign: metaName || (r.rt_campaign_id ? `ID ${r.rt_campaign_id}` : '(tráfego sem campanha de anúncio)'),
       product: tags.product_tag || products.ofOffer(offer) || '(sem produto)',
@@ -273,32 +270,17 @@ function loadDaily(from, to, ledger = orderLedger.shared(from,to)) {
       spend: a.spend, spend_src: a.source || 'directads', untracked: ref.campaign_id ? 0 : 1 }));
   }
   // Campanha do NewsBreak com gasto no dia e nenhuma linha no RedTrack: o gasto entra mesmo assim.
-  // Sem fonte NewsBreak no RedTrack (operação sem RedTrack), as linhas usam a fonte sintética NB_SOURCE.
-  const nbSources = [...ent.source.entries()].filter(([, s]) => String(s?.extra?.alias || '').toLowerCase() === 'newsbreak').map(([id]) => id);
-  const nbSourceId = nbSources[0] || NB_SOURCE;
   if (nb.spend.size) {
+    const nbSources = [...ent.source.entries()].filter(([, s]) => String(s?.extra?.alias || '').toLowerCase() === 'newsbreak').map(([id]) => id);
     const nbRef = new Map();
     const refNb = (id) => { if (!nbRef.has(id)) nbRef.set(id, store.all('SELECT campaign_id, offer_id, source_id FROM rt_daily WHERE rt_campaign_id = ? ORDER BY date DESC', id).find((r) => sourceAlias(r, ent) === 'newsbreak') || {}); return nbRef.get(id); };
     for (const [k, v] of nb.spend) {
-      if (nbUsed.has(k) || !(v > 0.005)) continue;
+      if (nbUsed.has(k) || !(v > 0.005) || !nbSources.length) continue;
       const i = k.indexOf('|'); const date = k.slice(0, i); const cid = k.slice(i + 1); const ref = refNb(cid);
-      const row = decorate({ date, campaign_id: ref.campaign_id || '', offer_id: ref.offer_id || '', source_id: ref.source_id || nbSourceId, rt_campaign_id: cid,
+      const row = decorate({ date, campaign_id: ref.campaign_id || '', offer_id: ref.offer_id || '', source_id: ref.source_id || nbSources[0], rt_campaign_id: cid,
         clicks: 0, unique_clicks: 0, lp_views: 0, lp_clicks: 0, impressions: 0, purchases: 0, ic: 0, payinfo: 0, total_conversions: 0, revenue: 0, cost: 0,
         spend: v, spend_src: 'newsbreak', untracked: 0 });
       if (!names.get(cid) && nb.names.get(cid)) row.meta_campaign = nb.names.get(cid);
-      out.push(row);
-    }
-  }
-  // Vendas da Explodely avisadas direto (sem RedTrack): faturamento na campanha do NewsBreak que veio na venda.
-  if (explodely.countsRevenue()) {
-    for (const x of explodely.sales(from, to)) {
-      const cid = x.nb_campaign_id || '';
-      const row = decorate({ date: x.date, campaign_id: '', offer_id: '', source_id: nbSourceId, rt_campaign_id: cid,
-        clicks: 0, unique_clicks: 0, lp_views: 0, lp_clicks: 0, impressions: 0, purchases: 1, ic: 0, payinfo: 0, total_conversions: 1, revenue: x.payout || 0, cost: 0,
-        spend: 0, spend_src: 'explodely', untracked: 0 });
-      if (cid) { if (!names.get(cid)) row.meta_campaign = nb.names.get(cid) || explodely.campaignName(cid) || `ID ${cid}`; }
-      else row.meta_campaign = '(Explodely sem campanha)';
-      if (row.product === '(sem produto)' && x.product) row.product = x.product;
       out.push(row);
     }
   }

@@ -96,27 +96,6 @@ async function handle(req, res) {
     return send(res, 200, { ok: !!out.ok });
   }
 
-  // Vendas da Explodely (repassadas pelo n8n ou postback direto), protegidas por token no caminho. GET com campos na URL ou POST.
-  m = /^\/hooks\/explodely\/([\w-]+)\/?$/.exec(pathname);
-  if (m) {
-    const explodely = require('./explodely');
-    const expected = Buffer.from(explodely.postbackToken()); const got = Buffer.from(m[1]);
-    if (got.length !== expected.length || !crypto.timingSafeEqual(got, expected)) return send(res, 403, { error: 'Token inválido.' });
-    if (req.method !== 'GET' && req.method !== 'POST') return send(res, 405, { error: 'Use GET ou POST.' }, { Allow: 'GET, POST' });
-    let input = query;
-    if (req.method === 'POST') {
-      const textBody = (await readBody(req, 64 * 1024)).toString('utf8').trim();
-      let parsed = null;
-      if (textBody) {
-        try { parsed = JSON.parse(textBody); } catch { parsed = null; }
-        if (parsed === null && /=/.test(textBody)) parsed = Object.fromEntries(new URLSearchParams(textBody));
-      }
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) input = { ...query, ...(parsed.query && typeof parsed.query === 'object' ? parsed.query : {}), ...parsed };
-    }
-    const out = explodely.receive(input);
-    return send(res, out.ok ? 200 : 400, { ok: !!out.ok, ...(out.ok ? {} : { error: out.reason }) });
-  }
-
   // Saúde (sem senha): usado pelo deploy automático para conferir se a versão nova subiu. Não expõe dados.
   if (pathname === '/healthz') {
     let db = false; try { db = !!store.get('SELECT 1 AS x'); } catch { db = false; }

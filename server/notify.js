@@ -20,8 +20,8 @@ const fill = (tpl, vars) => String(tpl || '').replace(/\{(\w+)\}/g, (m, k) => (k
 function varsOf(row, kind, tz = panelTz.current()) {
   const today = dateInTz(new Date(), tz);
   // O total do dia soma as vendas do H&W com as que só existem no RedTrack (ofertas fora do H&W, como as da Everflow).
-  const hw = hwhub.dayTotals(today), direct = require('./direct-sales').dayTotals(today), xp = require('./explodely').dayTotals(today);
-  const day = { count: hw.count + direct.count + xp.count, net: hw.net + direct.net + xp.net };
+  const hw = hwhub.dayTotals(today), direct = require('./direct-sales').dayTotals(today);
+  const day = { count: hw.count + direct.count, net: hw.net + direct.net };
   let hora = '';
   try { hora = new Intl.DateTimeFormat('pt-BR', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date(row.paid_at || Date.now())); } catch { hora = ''; }
   return {
