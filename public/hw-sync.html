@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sincronizando H&amp;W · FSFY</title>
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="login">
+  <div class="card" style="width:min(460px,100%)">
+    <header><h2>Sincronizador H&amp;W</h2></header>
+    <div class="body" style="display:grid;gap:10px">
+      <div id="msg" role="status">Aguardando os dados da aba do H&amp;W Hub…</div>
+      <div id="detail" class="small muted"></div>
+      <a class="btn" href="/#/hwhub" id="open" hidden>Abrir o painel</a>
+    </div>
+  </div>
+</div>
+<script type="module" src="/js/hw-sync.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "controle-dtc",
+  "version": "2.70.0",
+  "private": true,
+  "description": "Painel próprio de controle de anúncios, lucro e tracking (RedTrack + DirectAds + H&W Hub)",
+  "type": "commonjs",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.js",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}

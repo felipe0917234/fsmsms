@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#080c18" id="theme-color">
+<title>FSFY</title>
+<link rel="icon" href="/icons/icon-192.png?v=3" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=3">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Controle">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="/fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/js/skin.js?v=11"></script>
+<link rel="stylesheet" href="/css/app.css?v=47">
+</head>
+<body>
+<div id="app" class="shell">
+  <aside class="side" id="side">
+    <a class="brand" href="#/">
+      <span class="mark logo"><img src="/icons/icon-192.png?v=3" alt="FSFY" width="34" height="34"></span>
+      <span><b>FSFY</b><small>painel de tráfego e lucro</small></span>
+    </a>
+    <nav id="nav" aria-label="Seções"></nav>
+    <div class="side-foot" id="side-foot"></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menu">☰</button>
+      <div class="titles"><h1 id="page-title">Visão geral</h1><div class="crumb" id="page-crumb"></div></div>
+      <div class="top-tools" id="top-tools"></div>
+    </header>
+    <div class="scroll" id="scroll">
+      <div class="subtools" id="subtools" hidden></div>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+</div>
+<nav class="tabbar" id="tabbar" aria-label="Atalhos"></nav>
+<div id="toasts" aria-live="polite"></div>
+<div id="tooltip" class="tooltip" role="status" hidden></div>
+<div id="hint" class="hint-sheet" role="status" hidden></div>
+<noscript>Este painel precisa de JavaScript.</noscript>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

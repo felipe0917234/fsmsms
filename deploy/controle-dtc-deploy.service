@@ -1,0 +1,10 @@
+[Unit]
+Description=Dash DR: deploy automatico a partir do GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+# cópia instalada fora da pasta do app (o deploy troca os arquivos dela enquanto roda)
+ExecStart=/usr/local/sbin/controle-dtc-auto-deploy
+TimeoutStartSec=1200

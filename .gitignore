@@ -1,0 +1,12 @@
+# Dados e segredos ficam só onde o painel roda (VPS / computador), nunca no repositório
+data/
+.chaves/
+ponte/
+Claude outputs/
+chave-publica.txt
+envio-vps.log
+.revision
+node_modules/
+.maintenance/
+*.db
+*.db-journal
