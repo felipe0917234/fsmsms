@@ -1,6 +1,6 @@
 {
   "name": "controle-dtc",
-  "version": "2.70.0",
+  "version": "2.71.0",
   "private": true,
   "description": "Painel próprio de controle de anúncios, lucro e tracking (RedTrack + DirectAds + H&W Hub)",
   "type": "commonjs",

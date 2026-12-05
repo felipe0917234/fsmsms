@@ -68,7 +68,7 @@ export async function render(root, { refresh, loadStatus, state }) {
     const body = h('div', { style: { display: 'grid', gap: '10px' } }, h('p', { class: 'small muted' }, 'Carregando…'));
     const copy = (id, text) => h('button', { class: 'btn sm', id, onclick: async () => { try { await navigator.clipboard.writeText(text); toast('Endereço copiado.'); } catch { toast('Não consegui copiar; selecione o endereço e copie.'); } } }, 'Copiar');
     const line = (label, id, url) => h('div', { style: { display: 'grid', gap: '4px', minWidth: '0' } }, h('strong', { class: 'small' }, label),
-      h('div', { class: 'row' }, h('code', { class: 'block', style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere' } }, url), copy(id, url)));
+      h('div', { class: 'row' }, h('code', { class: 'block', style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', wordBreak: 'break-all' } }, url), copy(id, url)));
     (async () => {
       let d; try { d = await api.get('/api/everflow'); } catch (e) { body.replaceChildren(h('p', { class: 'small neg' }, e.message)); return; }
       const sales = d.events.filter((e) => e.kind === 'sale').length;
@@ -79,6 +79,21 @@ export async function render(root, { refresh, loadStatus, state }) {
         h('p', { class: 'small muted' }, 'O endereço tem uma chave própria: não divulgue. O painel guarda clique, valor, oferta, pedido e país; nada do comprador.'));
     })();
     return card('Everflow (aviso de vendas)', {}, body);
+  }
+  function explodelyCard() {
+    const body = h('div', { style: { display: 'grid', gap: '10px' } }, h('p', { class: 'small muted' }, 'Carregando…'));
+    (async () => {
+      let d; try { d = await api.get('/api/explodely'); } catch (e) { body.replaceChildren(h('p', { class: 'small neg' }, e.message)); return; }
+      const copy = h('button', { class: 'btn sm', id: 'xp-copy', onclick: async () => { try { await navigator.clipboard.writeText(d.url); toast('Endereço copiado.'); } catch { toast('Não consegui copiar; selecione o endereço e copie.'); } } }, 'Copiar');
+      const last = d.sales[0];
+      body.replaceChildren(...[
+        h('p', { class: 'small muted' }, 'Vendas da Explodely sem RedTrack: o n8n chama este endereço a cada venda. Troque cada {campo} pelo valor da venda: tid = ID da venda, payout = comissão (adv1), campaign_id/adset_id/ad_id = IDs do NewsBreak (sub1, sub3 e sub5 do anúncio), ref = affp1. Reembolso: o mesmo tid com status=refund.'),
+        h('div', { class: 'row' }, h('code', { class: 'block', style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap', wordBreak: 'break-all' } }, d.url), copy),
+        h('p', { class: 'small muted' }, last ? `Última venda ${ago(last.received_at)}: US$ ${Number(last.payout).toFixed(2)}${last.campaign ? ` · ${last.campaign}` : (last.nb_campaign_id ? ` · campanha ${last.nb_campaign_id}` : ' · sem campanha')}${last.refunded_at ? ' (reembolsada)' : ''}. ${d.sales.length} venda(s) recente(s).` : 'Nenhuma venda recebida ainda.'),
+        d.revenue ? null : h('div', { class: 'note warn' }, 'As vendas da Explodely estão fora do faturamento (configuração explodely.revenue = false).'),
+        h('p', { class: 'small muted' }, 'O endereço tem uma chave própria: não divulgue. O painel guarda só o ID da venda, o valor e os IDs do NewsBreak; nada do comprador.')].filter(Boolean));
+    })();
+    return card('Explodely (vendas sem RedTrack)', {}, body);
   }
   // ---- integrações ----
   function integration(id, label, secretKey, placeholder, help) {
@@ -116,6 +131,7 @@ export async function render(root, { refresh, loadStatus, state }) {
       field: 'Chave da API', hint: 'VTurb › Configurações › Analytics API › Gerar nova chave. Só leitura: visitas, plays, retenção e cliques da VSL, por campanha e anúncio.' }),
     vturbMcpCard(),
     everflowCard(),
+    explodelyCard(),
     integration('newsbreak', 'NewsBreak (gasto oficial)', 'newsbreak.token', 'Cole a chave de acesso (Access Token) do NewsBreak', {
       field: 'Chave de acesso', hint: 'Gerada no Ad Manager do NewsBreak (acesso à Advertising API). Só leitura: o painel consulta o relatório de gasto por hora e campanha a cada 5 minutos, no fuso do painel. Nada é alterado nos anúncios.',
       extra: h('p', { class: 'small muted' }, 'Com a chave, o gasto das campanhas do NewsBreak passa a ser o oficial do NewsBreak; o RedTrack continua dando cliques, checkouts e vendas, e o custo dele vale só nos dias sem leitura. A chave fica no servidor e não é mostrada de novo.') }),

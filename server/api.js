@@ -527,6 +527,7 @@ router.get('/api/hwhub', ({ query, req }) => {
 // Everflow: vendas e checkouts das ofertas fora do H&W. Só leitura.
 router.get('/api/sip', ({ query }) => require('./direct-sales').report(rangeOf(query)));
 // Aviso direto da Everflow: endereços para colar lá e os últimos avisos recebidos.
+router.get('/api/explodely', ({ req }) => { const origin = config.PUBLIC_HOST ? `https://${config.PUBLIC_HOST}` : `http://${req.headers.host || `localhost:${config.PORT}`}`; const x = require('./explodely'); return { url: x.postbackUrl(origin), sales: x.recent(30), revenue: x.countsRevenue() }; });
 router.get('/api/everflow', ({ req }) => { const origin = config.PUBLIC_HOST ? `https://${config.PUBLIC_HOST}` : `http://${req.headers.host || `localhost:${config.PORT}`}`; const d = require('./direct-sales'); return { urls: d.postbackUrls(origin), events: d.recent(30), networks: d.networks() }; });
 // Pagamentos que falharam no checkout (aviso ORDER_FAILED do H&W). Só leitura.
 router.get('/api/hw-failed', ({ query }) => require('./hw-failed').report(rangeOf(query)));

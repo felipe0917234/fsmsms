@@ -739,6 +739,16 @@ const MIGRATIONS = [
   ALTER TABLE studio_validated ADD COLUMN height INTEGER NOT NULL DEFAULT 0;
   ALTER TABLE studio_validated ADD COLUMN orig TEXT NOT NULL DEFAULT '';
   `,
+  // 51 — Vendas da Explodely avisadas direto ao painel (sem RedTrack), com a campanha, o conjunto e o anúncio do NewsBreak. Sem dados do comprador.
+  `
+  CREATE TABLE explodely_sales (
+    tid TEXT PRIMARY KEY, received_at TEXT NOT NULL, date TEXT NOT NULL, payout REAL NOT NULL DEFAULT 0, currency TEXT NOT NULL DEFAULT 'USD',
+    nb_campaign_id TEXT NOT NULL DEFAULT '', nb_adset_id TEXT NOT NULL DEFAULT '', nb_ad_id TEXT NOT NULL DEFAULT '', ref TEXT NOT NULL DEFAULT '',
+    product TEXT NOT NULL DEFAULT '', refunded_at TEXT
+  );
+  CREATE INDEX idx_explodely_sales_date ON explodely_sales(date);
+  CREATE INDEX idx_explodely_sales_campaign ON explodely_sales(nb_campaign_id, date);
+  `,
 ];
 
 function migrate() {
